@@ -1,0 +1,4 @@
+matplotlib>=3.7
+pytest>=8.0
+# networkx est autorisé UNIQUEMENT dans tests/ pour vérifier nos résultats
+networkx>=3.0
