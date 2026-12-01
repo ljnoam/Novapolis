@@ -25,18 +25,53 @@ Python 3.10 ou plus. Les algorithmes sont **codés à la main**. `networkx` n'es
 
 ## Utilisation (commandes cibles, à tenir à jour)
 
+Les commandes marquées ✅ marchent déjà. Les autres répondent « pas encore implémenté » (code de sortie 3) tant que
+leur responsable ne les a pas branchées.
+
 ```bash
-python -m novapolis validate  --data data/petit
+python -m novapolis validate  --data data/petit data/realiste                 # ✅ validation (fichier, ligne, cause)
+python -m novapolis info      --data data/petit --scenario fermeture_axe       # ✅ résumé du jeu et effet du scénario
+python -m novapolis scenarios --data data/realiste --write                     # ✅ liste les scénarios et leurs modifications
 python -m novapolis reach     --data data/realiste --scenario normal          # Module 1
 python -m novapolis routes    --data data/realiste --scenario fermeture_axe --algo dijkstra   # Module 2
 python -m novapolis negcycle  --data data/tests_negatifs                       # Module 3
 python -m novapolis mst       --data data/realiste --scenario panne_fibre --algo kruskal      # Module 4
 python -m novapolis resilience --data data/realiste                            # Module 5 : les 3 scénarios
-python -m novapolis generate  --n 1000 --density 0.01 --seed 42 --out data/genere
+python -m novapolis generate  --n 1000 --density 0.01 --seed 42 --out data/genere   # ✅ jeu synthétique ≥ 1000 sommets
+python -m novapolis generate  --profil ville --seed 2026 --out data/realiste         # ✅ régénère le jeu réaliste (identique)
 python -m novapolis bench     --seed 42 --repeats 5
-python -m novapolis run-all   # régénère tout results/ (tables + figures) pour le rapport
-pytest
+python -m novapolis run-all   # ✅ régénère tout results/ ; les étapes pas encore branchées sont « en attente »
+pytest                        # ✅
 ```
+
+`python -m novapolis <opération> --help` détaille les options. Options communes : `--data` (dossier du jeu),
+`--scenario` (défaut `normal`), `--scenarios` (autre fichier de scénarios), `--out` (défaut `results`).
+
+### Utiliser les données dans son code (Mardin, Olivier)
+
+```python
+from novapolis.io.loader import load_dataset
+
+ds = load_dataset("data/petit")              # valide d'abord, lève ValidationError avec le rapport complet
+ds.road, ds.fibre                            # Graph orienté (temps_normal, temps_pointe) / non orienté (cost)
+ds.demandes                                  # [{"id": "D1", "origine": "Q2", "type": "incendie", "priorite": 1}, ...]
+ds.sites_of_type("caserne")                  # ["C1", "C2"]
+road, fibre, changes = ds.scenario("fermeture_axe")   # COPIES modifiées + modifications lisibles ; ds.road intact
+ds.scenarios()                               # ["normal", "fermeture_axe", "panne_fibre"]
+
+for v, t in road.neighbors("C1", "temps_normal"): ...   # arcs ACTIFS seulement (statut "ouvert")
+for u, v, cost in fibre.edges("cost"): ...              # chaque arête une seule fois, ordre déterministe
+```
+
+Interface de `Graph` : `nodes()`, `node_attrs(id)`, `neighbors(u, weight)`, `edges(weight)`, `n_nodes()`,
+`n_edges()`, plus `has_node`, `has_edge`, `get_status`, `get_weight`, `all_edges()` (tous les arcs, même fermés),
+`set_status`, `set_weight`, `copy()`. Les résultats attendus du petit jeu sont dans `data/petit/README.md`.
+
+**Brancher sa sous-commande** : dans `src/novapolis/cli.py`, remplir le corps de `cmd_reach` / `cmd_routes` /
+`cmd_negcycle` (Mardin) ou `cmd_mst` / `cmd_resilience` / `cmd_bench` (Olivier), marqués « À BRANCHER ». Les options
+sont déjà déclarées. On affiche avec `format_table` et on écrit avec `write_csv` / `write_json` (`io/writer.py`, qui
+écrit `inf` / `-inf` et les chemins `A>B>C`) dans `tables_dir(args)` ou `figures_dir(args)`. `run-all` les appelle
+déjà.
 
 ---
 
@@ -50,7 +85,8 @@ pytest
 ├── data/
 │   ├── FORMAT.md             # description des champs CSV : c'est le contrat des données
 │   ├── petit/                # graphe vérifiable à la main
-│   ├── realiste/             # ≥ 100 sites
+│   ├── petit/README.md       # schéma et résultats attendus du petit jeu
+│   ├── realiste/             # SYNTHÉTIQUE, profil « ville » du générateur (graine 2026)
 │   ├── genere/               # ≥ 1000 sommets (synthétique, non versionné, régénérable)
 │   ├── tests_negatifs/       # circuits absorbants (artificiel)
 │   └── scenarios/            # scenarios.csv
@@ -88,22 +124,22 @@ pytest
 
 C'est la fondation dont dépendent les deux autres, donc **`Graph` doit être fini en premier**.
 
-- [ ] **`graph/graph.py`** : implémenter l'interface déjà définie (listes d'adjacence, `copy()` profonde). La justification du choix des structures de données va dans le rapport.
-- [ ] **`io/loader.py`** : charger les 5 CSV en un `Graph` routier, un `Graph` fibre et la liste des demandes.
-- [ ] **`io/validator.py`** :
+- [x] **`graph/graph.py`** : implémenter l'interface déjà définie (listes d'adjacence, `copy()` profonde). La justification du choix des structures de données va dans le rapport.
+- [x] **`io/loader.py`** : charger les 5 CSV en un `Graph` routier, un `Graph` fibre et la liste des demandes.
+- [x] **`io/validator.py`** :
   - colonnes présentes et bien typées ;
   - identifiants **uniques** ;
   - arcs et arêtes vers un site **inexistant** rejetés avec un message explicite (fichier, ligne, id fautif) ;
   - temps négatifs refusés hors de `tests_negatifs/`.
-- [ ] **`graph/scenario.py`** : appliquer les scénarios sur une **copie**. Un test doit vérifier que le graphe de base est inchangé après l'application.
-- [ ] **Données** :
+- [x] **`graph/scenario.py`** : appliquer les scénarios sur une **copie**. Un test doit vérifier que le graphe de base est inchangé après l'application.
+- [x] **Données** :
   - `data/petit/` (~8–10 sites, avec au moins un site isolé et un cycle orienté) ;
   - `data/realiste/` (≥ 100 sites, documenté, source et licence si les données sont externes) ;
-  - `data/scenarios/scenarios.csv` avec `fermeture_axe` et `panne_fibre`.
-- [ ] **`generator.py`** : génération de ≥ 1000 sommets avec une densité paramétrable et une **graine fixée**. Les données sont marquées comme synthétiques.
-- [ ] **`cli.py`** : `--data`, `--scenario`, `--op` (ou sous-commandes) et `run-all`. Les deux autres branchent leurs fonctions dessus.
-- [ ] Tests : `test_validator.py`, `test_graph.py`, `test_scenario.py`.
-- [ ] Rapport : modélisation, format des données, architecture, choix des structures.
+  - `data/scenarios/scenarios.csv` avec `fermeture_axe` et `panne_fibre` (+ `zone_travaux` sur le réaliste).
+- [x] **`generator.py`** : génération de ≥ 1000 sommets avec une densité paramétrable et une **graine fixée**. Les données sont marquées comme synthétiques.
+- [x] **`cli.py`** : `--data`, `--scenario`, `--op` (ou sous-commandes) et `run-all`. Les deux autres branchent leurs fonctions dessus.
+- [x] Tests : `test_validator.py`, `test_graph.py`, `test_scenario.py` (+ `test_loader.py`, `test_generator.py`, `test_cli.py`).
+- [ ] Rapport : modélisation, format des données, architecture, choix des structures (brouillon : `rapport/noam_modelisation.md`).
 
 ### Mardin : Modules 1, 2 et 3 (parcours et plus courts chemins)
 

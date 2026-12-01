@@ -1,1 +1,5 @@
-scenario,reseau,u,v,action,valeur
+scenario,reseau,u,v,action,valeur,jeu
+fermeture_axe,route,C1,Q1,fermer,,petit
+fermeture_axe,route,Q1,C1,fermer,,petit
+fermeture_axe,route,H1,Q2,modifier,temps_normal=9,petit
+panne_fibre,fibre,Q2,Q3,fermer,,petit

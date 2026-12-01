@@ -1,1 +1,6 @@
 id,origine,type,priorite
+D1,Q2,incendie,1
+D2,Q1,medical,2
+D3,Q3,incendie,2
+D4,E1,medical,3
+D5,Q4,incendie,1

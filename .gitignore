@@ -1,4 +1,5 @@
 __pycache__/
+*.egg-info/
 *.pyc
 .pytest_cache/
 .venv/
@@ -7,10 +8,12 @@ venv/
 .idea/
 .DS_Store
 # jeux générés volumineux : régénérables avec le générateur
-data/genere/*.csv
+data/genere/*
+!data/genere/.gitkeep
 # résultats : régénérables avec les commandes du README
 results/**/*.csv
 results/**/*.png
+results/*.json
 !results/**/.gitkeep
 rapport/*.aux
 rapport/*.log
