@@ -1,1 +1,12 @@
 u,v,cost,statut
+C1,H1,8,ouvert
+C1,Q1,8,ouvert
+H1,E1,6,ouvert
+H1,Q2,8,ouvert
+Q1,Q2,8,ouvert
+Q2,Q3,7,ouvert
+Q3,C2,9,ouvert
+C2,T1,5,ouvert
+T1,H1,12,ouvert
+E1,Q2,4,interdit
+Q3,T1,11,ouvert
