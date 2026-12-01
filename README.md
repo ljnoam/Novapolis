@@ -13,6 +13,21 @@ L'outil répond à trois questions, en s'appuyant sur deux graphes construits su
 
 ---
 
+## État d'avancement (au 01/12)
+
+| Partie | Responsable | État |
+|---|---|---|
+| Fondations : `Graph`, loader, validateur, scénarios, writer, générateur, CLI, jeux `petit` / `realiste` / `genere`, tests | Noam | **fait**, fusionné sur `main` (88 tests au vert) |
+| Rapport : modélisation, données, architecture | Noam | brouillon dans `rapport/noam_modelisation.md` |
+| Modules 1 à 3 : parcours, plus courts chemins, circuits absorbants, `data/tests_negatifs/` | Mardin | à faire : brancher `cmd_reach`, `cmd_routes`, `cmd_negcycle` dans `cli.py` |
+| Modules 4 et 5, benchmarks, graphiques | Olivier | à faire : brancher `cmd_mst`, `cmd_resilience`, `cmd_bench` dans `cli.py` |
+
+Pour démarrer : lire `data/petit/README.md` (schéma du petit jeu et résultats attendus, à vérifier à la main) et la
+section « Utiliser les données dans son code » plus bas. `python -m novapolis run-all` indique quelles étapes sont
+encore « en attente ».
+
+---
+
 ## Installation
 
 ```bash
@@ -229,10 +244,10 @@ C'est la fondation dont dépendent les deux autres, donc **`Graph` doit être fi
 ## Checklist finale du rendu
 
 - [ ] Code organisé en modules, `pytest` au vert.
-- [ ] Données d'exemple, `FORMAT.md` et générateur reproductible.
-- [ ] Trois jeux de données : petit, réaliste (≥ 100) et généré (≥ 1000), avec le synthétique marqué comme tel.
-- [ ] Validateur avec messages explicites.
-- [ ] Trois scénarios appliqués sur des copies, avec la référence inchangée.
+- [x] Données d'exemple, `FORMAT.md` et générateur reproductible (reste `data/tests_negatifs/`, Mardin).
+- [x] Trois jeux de données : petit, réaliste (≥ 100) et généré (≥ 1000), avec le synthétique marqué comme tel.
+- [x] Validateur avec messages explicites.
+- [x] Trois scénarios appliqués sur des copies, avec la référence inchangée.
 - [ ] README avec des commandes qui marchent sur une installation neuve.
 - [ ] Au moins 3 graphiques avec unités et légendes.
 - [ ] Rapport de 10 pages.
