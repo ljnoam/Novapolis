@@ -1,1 +1,17 @@
 u,v,temps_normal,temps_pointe,statut
+C1,H1,4,6,ouvert
+H1,C1,4,6,ouvert
+C1,Q1,3,5,ouvert
+Q1,C1,3,5,ouvert
+H1,E1,2,3,ouvert
+E1,H1,2,3,ouvert
+H1,Q2,6,9,ouvert
+E1,Q2,4,6,ouvert
+Q1,Q2,2,4,ouvert
+Q2,Q3,3,5,ouvert
+Q3,Q1,4,6,ouvert
+C2,Q3,5,8,ouvert
+Q3,C2,5,8,ouvert
+C2,T1,2,3,ouvert
+T1,C2,2,3,ouvert
+T1,Q3,1,2,ferme

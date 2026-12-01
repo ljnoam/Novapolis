@@ -1,1 +1,10 @@
 id,nom,type,longitude,latitude
+C1,Caserne Nord,caserne,2.0100,47.0400
+C2,Caserne Sud,caserne,2.0300,47.0000
+H1,Hôpital Central,hopital,2.0200,47.0300
+E1,École Jaurès,ecole,2.0300,47.0300
+T1,Centre Télécom,telecom,2.0400,47.0000
+Q1,Quartier Gare,quartier,2.0100,47.0200
+Q2,Quartier Port,quartier,2.0300,47.0200
+Q3,Quartier Colline,quartier,2.0200,47.0100
+Q4,Quartier Isolé,quartier,2.0600,47.0500
